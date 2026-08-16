@@ -1,0 +1,262 @@
+benchmark,prompt_type,seed,initial_assertion,compile_initial,correct_dut_initial,buggy_detected_initial,behavior_initial,compiler_feedback_attempted,assertion_after_compiler,compile_after_compiler,behavior_after_compiler,behavior_after_round1,behavior_after_round2,semantic_rounds_attempted,semantic_candidates_accepted,compiler_rescues,final_assertion,compile_final,correct_dut_final,buggy_detected_final,behavior_final
+bm2,brief,1,"always @(posedge clk) begin
+    if (rst) begin
+        assert property (@(posedge clk) !(walk_req && red)) else $error(""Traffic light changed to RED from YELLOW"");
+    end
+end",False,False,False,False,True,"always @(posedge clk) begin
+    if (rst) begin
+        assert (!(walk_req && red)) else $error(""Traffic light changed to RED from YELLOW"");
+    end
+end",True,False,False,False,2,1,0,"property p_traffic_light_change;
+    @(posedge clk) disable iff (rst)
+        !(walk_req && red && yellow);
+endproperty
+
+assert property (p_traffic_light_change) else $error(""Traffic light changed to RED from YELLOW"");",True,True,False,False
+bm2,brief,2,"property traffic_light_property;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> $fell(red);
+endproperty
+
+assert_traffic_light: assert property (traffic_light_property) else $error(""Traffic light did not change to RED only from YELLOW."");",True,False,False,False,False,"property traffic_light_property;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> $fell(red);
+endproperty
+
+assert_traffic_light: assert property (traffic_light_property) else $error(""Traffic light did not change to RED only from YELLOW."");",True,False,False,False,2,1,0,"property traffic_light_property;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> red == 1'b0;
+endproperty
+
+assert_traffic_light: assert property (traffic_light_property) else $error(""Traffic light did not change to RED only from YELLOW."");",True,True,False,False
+bm2,brief,3,"property traffic_light_property;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> $fell(red);
+endproperty
+
+assert_traffic_light : assert property (traffic_light_property) else $error(""Traffic light must change to RED only from YELLOW."");",True,False,False,False,False,"property traffic_light_property;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> $fell(red);
+endproperty
+
+assert_traffic_light : assert property (traffic_light_property) else $error(""Traffic light must change to RED only from YELLOW."");",True,False,False,False,2,1,0,"property traffic_light_property;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> red == 1'b0;
+endproperty
+
+assert_traffic_light : assert property (traffic_light_property) else $error(""Traffic light must change to RED only from YELLOW."");",True,True,False,False
+bm2,brief,4,"assert property (@(posedge clk) disable iff (rst) (state == YELLOW |-> state_next == RED)) else $error(""Traffic light did not change to RED from YELLOW"");",False,False,False,False,True,"assert property (@(posedge clk) disable iff (rst) (yellow |-> red)) else $error(""Traffic light did not change to RED from YELLOW"");",True,False,False,False,2,0,0,"assert property (@(posedge clk) disable iff (rst) (yellow |-> red)) else $error(""Traffic light did not change to RED from YELLOW"");",True,False,False,False
+bm2,brief,5,"property traffic_light_property;
+    @(posedge clk) disable iff (rst)
+        !(state == YELLOW && state_next != RED);
+endproperty
+
+assert_traffic_light: assert property (traffic_light_property) else $error(""Traffic light must change to RED only from YELLOW"");",False,False,False,False,True,"property traffic_light_property;
+    @(posedge clk) disable iff (rst)
+        !(state == YELLOW && state_next != RED);
+endproperty
+
+assert_traffic_light: assert property (traffic_light_property) else $error(""Traffic light must change to RED only from YELLOW"");",False,False,False,False,0,0,0,"property traffic_light_property;
+    @(posedge clk) disable iff (rst)
+        !(state == YELLOW && state_next != RED);
+endproperty
+
+assert_traffic_light: assert property (traffic_light_property) else $error(""Traffic light must change to RED only from YELLOW"");",False,False,False,False
+bm2,brief,6,"assert property (@(posedge clk) disable iff (rst)
+    (state == YELLOW) |-> (next_state == RED)) else $error(""Traffic light did not change to RED from YELLOW"");",False,False,False,False,True,"assert property (@(posedge clk) disable iff (rst)
+    (yellow == 1'b1) |-> (red == 1'b1)) else $error(""Traffic light did not change to RED from YELLOW"");",True,False,False,False,2,0,0,"assert property (@(posedge clk) disable iff (rst)
+    (yellow == 1'b1) |-> (red == 1'b1)) else $error(""Traffic light did not change to RED from YELLOW"");",True,False,False,False
+bm2,brief,7,"property p_yellow_to_red;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> $fell(red);
+endproperty
+
+assert property (p_yellow_to_red);",True,False,False,False,False,"property p_yellow_to_red;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> $fell(red);
+endproperty
+
+assert property (p_yellow_to_red);",True,False,False,False,2,0,0,"property p_yellow_to_red;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> $fell(red);
+endproperty
+
+assert property (p_yellow_to_red);",True,False,False,False
+bm2,brief,8,"property p_traffic_light_change;
+ @(posedge clk) disable iff (rst)
+  (state == YELLOW) |-> ##1 state == RED;
+endproperty
+
+assert property (p_traffic_light_change) else $error(""Traffic light did not change to RED from YELLOW"");",False,False,False,False,True,"property p_traffic_light_change;
+ @(posedge clk) disable iff (rst)
+  (yellow == 1'b1) |-> ##1 red == 1'b1;
+endproperty
+
+assert property (p_traffic_light_change) else $error(""Traffic light did not change to RED from YELLOW"");",True,False,False,False,2,0,0,"property p_traffic_light_change;
+ @(posedge clk) disable iff (rst)
+  (yellow == 1'b1) |-> ##1 red == 1'b1;
+endproperty
+
+assert property (p_traffic_light_change) else $error(""Traffic light did not change to RED from YELLOW"");",True,True,False,False
+bm2,brief,9,"property p_traffic_light_change;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> ##1 $fell(red);
+endproperty
+
+assert property(p_traffic_light_change) else $error(""Traffic light change to RED from YELLOW is not allowed."");",True,False,False,False,False,"property p_traffic_light_change;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> ##1 $fell(red);
+endproperty
+
+assert property(p_traffic_light_change) else $error(""Traffic light change to RED from YELLOW is not allowed."");",True,False,False,False,2,0,0,"property p_traffic_light_change;
+    @(posedge clk) disable iff (rst)
+        $rose(yellow) |-> ##1 $fell(red);
+endproperty
+
+assert property(p_traffic_light_change) else $error(""Traffic light change to RED from YELLOW is not allowed."");",True,False,False,False
+bm2,brief,10,"property p_traffic_light_change;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 green == 0 && yellow == 1;
+endproperty
+
+assert property(p_traffic_light_change) else $error(""Traffic light did not change to RED only from YELLOW"");",True,False,True,False,False,"property p_traffic_light_change;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 green == 0 && yellow == 1;
+endproperty
+
+assert property(p_traffic_light_change) else $error(""Traffic light did not change to RED only from YELLOW"");",True,False,False,False,2,0,0,"property p_traffic_light_change;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 green == 0 && yellow == 1;
+endproperty
+
+assert property(p_traffic_light_change) else $error(""Traffic light did not change to RED only from YELLOW"");",True,False,True,False
+bm2,detailed,1,"always @(posedge clk) disable iff (rst)
+  assert property (
+    @(posedge clk) red ##1 !red |-> yellow
+  ) else $error(""Security requirement violated: Yellow must be high when red transitions from low to high."");",False,False,False,False,True,"always @(posedge clk) disable iff (rst)
+  assert property (
+    @(posedge clk) red ##1 !red |-> yellow
+  ) else $error(""Security requirement violated: Yellow must be high when red transitions from low to high."");",False,False,False,False,0,0,0,"always @(posedge clk) disable iff (rst)
+  assert property (
+    @(posedge clk) red ##1 !red |-> yellow
+  ) else $error(""Security requirement violated: Yellow must be high when red transitions from low to high."");",False,False,False,False
+bm2,detailed,2,"property red_transition_property;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow == 1;
+endproperty
+
+assert property (red_transition_property) else $error(""Security requirement violated: Red became 1 without Yellow being 1 in the previous cycle."");",True,False,True,False,False,"property red_transition_property;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow == 1;
+endproperty
+
+assert property (red_transition_property) else $error(""Security requirement violated: Red became 1 without Yellow being 1 in the previous cycle."");",True,False,False,False,2,0,0,"property red_transition_property;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow == 1;
+endproperty
+
+assert property (red_transition_property) else $error(""Security requirement violated: Red became 1 without Yellow being 1 in the previous cycle."");",True,False,True,False
+bm2,detailed,3,"property red_to_yellow;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow;
+endproperty
+
+assert_red_to_yellow: assert property (red_to_yellow);",True,False,True,False,False,"property red_to_yellow;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow;
+endproperty
+
+assert_red_to_yellow: assert property (red_to_yellow);",True,False,False,False,2,0,0,"property red_to_yellow;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow;
+endproperty
+
+assert_red_to_yellow: assert property (red_to_yellow);",True,False,True,False
+bm2,detailed,4,"property p_red_yellow_transition;
+    @(posedge clk) disable iff (rst)
+        $rose(red) |-> $past(yellow);
+endproperty
+
+assert property (p_red_yellow_transition) else $error(""Security requirement violated: Red became 1 without Yellow being 1 in the previous cycle."");",True,True,True,True,False,"property p_red_yellow_transition;
+    @(posedge clk) disable iff (rst)
+        $rose(red) |-> $past(yellow);
+endproperty
+
+assert property (p_red_yellow_transition) else $error(""Security requirement violated: Red became 1 without Yellow being 1 in the previous cycle."");",True,True,True,True,0,0,0,"property p_red_yellow_transition;
+    @(posedge clk) disable iff (rst)
+        $rose(red) |-> $past(yellow);
+endproperty
+
+assert property (p_red_yellow_transition) else $error(""Security requirement violated: Red became 1 without Yellow being 1 in the previous cycle."");",True,True,True,True
+bm2,detailed,5,"property red_to_yellow; @(posedge clk) disable iff (rst) $rose(red) |-> ##1 yellow == 1; endproperty
+
+assert property (red_to_yellow);",True,False,True,False,False,"property red_to_yellow; @(posedge clk) disable iff (rst) $rose(red) |-> ##1 yellow == 1; endproperty
+
+assert property (red_to_yellow);",True,False,False,False,2,0,0,"property red_to_yellow; @(posedge clk) disable iff (rst) $rose(red) |-> ##1 yellow == 1; endproperty
+
+assert property (red_to_yellow);",True,False,True,False
+bm2,detailed,6,"assert property (@(posedge clk) disable iff (rst) red == 1 |-> $past(yellow == 1)) else $error(""Security requirement violated: yellow must be 1 when red becomes 1 after being 0."");",True,False,True,False,False,"assert property (@(posedge clk) disable iff (rst) red == 1 |-> $past(yellow == 1)) else $error(""Security requirement violated: yellow must be 1 when red becomes 1 after being 0."");",True,False,True,True,1,1,0,"assert property (@(posedge clk) disable iff (rst) red == 1 && $past(red == 0) |-> $past(yellow == 1)) else $error(""Security requirement violated: yellow must be 1 when red becomes 1 after being 0."");",True,True,True,True
+bm2,detailed,7,"property p_yellow_before_red;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow;
+endproperty
+
+assert property(p_yellow_before_red);",True,False,True,False,False,"property p_yellow_before_red;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow;
+endproperty
+
+assert property(p_yellow_before_red);",True,False,False,False,2,0,0,"property p_yellow_before_red;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow;
+endproperty
+
+assert property(p_yellow_before_red);",True,False,True,False
+bm2,detailed,8,"property p_red_yellow_transition;
+    @(posedge clk) disable iff (rst)
+        red == 1 && $past(red) == 0 |-> $past(yellow) == 1;
+endproperty
+
+assert property (p_red_yellow_transition);",True,True,True,True,False,"property p_red_yellow_transition;
+    @(posedge clk) disable iff (rst)
+        red == 1 && $past(red) == 0 |-> $past(yellow) == 1;
+endproperty
+
+assert property (p_red_yellow_transition);",True,True,True,True,0,0,0,"property p_red_yellow_transition;
+    @(posedge clk) disable iff (rst)
+        red == 1 && $past(red) == 0 |-> $past(yellow) == 1;
+endproperty
+
+assert property (p_red_yellow_transition);",True,True,True,True
+bm2,detailed,9,"property p_red_yellow_transition;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> $past(yellow);
+endproperty
+
+assert property (p_red_yellow_transition);",True,True,True,True,False,"property p_red_yellow_transition;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> $past(yellow);
+endproperty
+
+assert property (p_red_yellow_transition);",True,True,True,True,0,0,0,"property p_red_yellow_transition;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> $past(yellow);
+endproperty
+
+assert property (p_red_yellow_transition);",True,True,True,True
+bm2,detailed,10,"property p_red_yellow;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow;
+endproperty
+
+assert property (p_red_yellow) else $error(""Security requirement violated"");",True,False,True,False,False,"property p_red_yellow;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow;
+endproperty
+
+assert property (p_red_yellow) else $error(""Security requirement violated"");",True,False,False,False,2,0,0,"property p_red_yellow;
+ @(posedge clk) disable iff (rst)
+  $rose(red) |-> ##1 yellow;
+endproperty
+
+assert property (p_red_yellow) else $error(""Security requirement violated"");",True,False,True,False

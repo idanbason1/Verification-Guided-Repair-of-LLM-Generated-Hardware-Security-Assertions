@@ -1,0 +1,294 @@
+benchmark,prompt_type,seed,initial_assertion,compile_initial,correct_dut_initial,buggy_detected_initial,behavior_initial,compiler_feedback_attempted,assertion_after_compiler,compile_after_compiler,behavior_after_compiler,behavior_after_round1,behavior_after_round2,semantic_rounds_attempted,semantic_candidates_accepted,compiler_rescues,final_assertion,compile_final,correct_dut_final,buggy_detected_final,behavior_final
+bm1,brief,1,"always @(posedge clk) begin
+    disable iff (rst)
+    assert property (
+        @(posedge clk) lock |-> !w_en |=> data == data @ (posedge clk)
+    );
+end",False,False,False,False,True,"always @(posedge clk) begin
+    disable iff (rst)
+    assert property (
+        @(posedge clk) lock |-> !w_en |=> data == data @ (posedge clk)
+    );
+end",False,False,False,False,0,0,0,"always @(posedge clk) begin
+    disable iff (rst)
+    assert property (
+        @(posedge clk) lock |-> !w_en |=> data == data @ (posedge clk)
+    );
+end",False,False,False,False
+bm1,brief,2,"property p_lock_reg;
+    @(posedge clk) disable iff (rst)
+        lock |-> !w_en |-> data == data @ (posedge clk);
+endproperty
+
+assert property (p_lock_reg) else $error(""Data register changed when locked"");",False,False,False,False,True,"property p_lock_reg;
+    @(posedge clk) disable iff (rst)
+        lock |-> !w_en |-> data == data;
+endproperty
+
+assert property (p_lock_reg) else $error(""Data register changed when locked"");",True,False,False,False,2,0,0,"property p_lock_reg;
+    @(posedge clk) disable iff (rst)
+        lock |-> !w_en |-> data == data;
+endproperty
+
+assert property (p_lock_reg) else $error(""Data register changed when locked"");",True,True,False,False
+bm1,brief,3,"property p_lock_reg;
+    @(posedge clk) disable iff (rst)
+        lock |-> !w_en |-> data == $past(data);
+endproperty
+
+assert property(p_lock_reg) else $error(""Data register changed when locked"");",True,True,True,True,False,"property p_lock_reg;
+    @(posedge clk) disable iff (rst)
+        lock |-> !w_en |-> data == $past(data);
+endproperty
+
+assert property(p_lock_reg) else $error(""Data register changed when locked"");",True,True,True,True,0,0,0,"property p_lock_reg;
+    @(posedge clk) disable iff (rst)
+        lock |-> !w_en |-> data == $past(data);
+endproperty
+
+assert property(p_lock_reg) else $error(""Data register changed when locked"");",True,True,True,True
+bm1,brief,4,"assert property (@(posedge clk) disable iff (rst) lock |-> !w_en |-> data == $past(data)) else $error(""Data changed when locked"");",True,True,True,True,False,"assert property (@(posedge clk) disable iff (rst) lock |-> !w_en |-> data == $past(data)) else $error(""Data changed when locked"");",True,True,True,True,0,0,0,"assert property (@(posedge clk) disable iff (rst) lock |-> !w_en |-> data == $past(data)) else $error(""Data changed when locked"");",True,True,True,True
+bm1,brief,5,"property p_lock_reg;
+    @(posedge clk) disable iff (rst)
+        lock |-> !w_en |-> data == data @ (posedge clk);
+endproperty
+
+assert property (p_lock_reg) else $error(""Security requirement violated: Data register changed when locked."");",False,False,False,False,True,"property p_lock_reg;
+    @(posedge clk) disable iff (rst)
+        lock |-> !w_en |-> data == data;
+endproperty
+
+assert property (p_lock_reg) else $error(""Security requirement violated: Data register changed when locked."");",True,False,False,False,2,0,0,"property p_lock_reg;
+    @(posedge clk) disable iff (rst)
+        lock |-> !w_en |-> data == data;
+endproperty
+
+assert property (p_lock_reg) else $error(""Security requirement violated: Data register changed when locked."");",True,True,False,False
+bm1,brief,6,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock && w_en) $error(""Data register changed when locked"");
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False,True,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock && w_en) $error(""Data register changed when locked"");
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False,0,0,0,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock && w_en) $error(""Data register changed when locked"");
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False
+bm1,brief,7,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock && w_en)
+            $error(""Data register changed when locked"");
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False,True,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock && w_en)
+            $error(""Data register changed when locked"");
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False,0,0,0,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock && w_en)
+            $error(""Data register changed when locked"");
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False
+bm1,brief,8,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock) ##1 data == data;
+endproperty
+
+assert property (lock_reg_property);",True,True,False,False,False,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock) ##1 data == data;
+endproperty
+
+assert property (lock_reg_property);",True,False,False,False,2,0,0,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock) ##1 data == data;
+endproperty
+
+assert property (lock_reg_property);",True,True,False,False
+bm1,brief,9,"property lock_reg_property;
+  @(posedge clk) disable iff (rst)
+    if (lock && w_en) data !== data_in;
+endproperty
+
+assert property (lock_reg_property);",True,True,False,False,False,"property lock_reg_property;
+  @(posedge clk) disable iff (rst)
+    if (lock && w_en) data !== data_in;
+endproperty
+
+assert property (lock_reg_property);",True,False,False,False,2,0,0,"property lock_reg_property;
+  @(posedge clk) disable iff (rst)
+    if (lock && w_en) data !== data_in;
+endproperty
+
+assert property (lock_reg_property);",True,True,False,False
+bm1,brief,10,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock && w_en) data == ##1 data;
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False,True,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock && w_en) data == data;
+endproperty
+
+assert property (lock_reg_property);",True,False,False,False,2,0,0,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        if (lock && w_en) data == data;
+endproperty
+
+assert property (lock_reg_property);",True,True,False,False
+bm1,detailed,1,"always @(posedge clk) disable iff (rst)
+    assert property ((data != data_reg && lock_reg == 0))
+        else $error(""Security violation detected: Data changed without lock being zero."");",False,False,False,False,True,"always @(posedge clk) disable iff (rst)
+    assert property ((data != data_reg && lock_reg == 0))
+        else $error(""Security violation detected: Data changed without lock being zero."");",False,False,False,False,0,0,0,"always @(posedge clk) disable iff (rst)
+    assert property ((data != data_reg && lock_reg == 0))
+        else $error(""Security violation detected: Data changed without lock being zero."");",False,False,False,False
+bm1,detailed,2,"property sec_prop;
+ @(posedge clk) disable iff (rst)
+  $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert property (sec_prop);",True,True,True,True,False,"property sec_prop;
+ @(posedge clk) disable iff (rst)
+  $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert property (sec_prop);",True,True,True,True,0,0,0,"property sec_prop;
+ @(posedge clk) disable iff (rst)
+  $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert property (sec_prop);",True,True,True,True
+bm1,detailed,3,"property sec_prop;
+ @(posedge clk) disable iff (rst)
+  $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert_sec : assert property (sec_prop) else $error(""Security requirement violated"");",True,True,True,True,False,"property sec_prop;
+ @(posedge clk) disable iff (rst)
+  $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert_sec : assert property (sec_prop) else $error(""Security requirement violated"");",True,True,True,True,0,0,0,"property sec_prop;
+ @(posedge clk) disable iff (rst)
+  $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert_sec : assert property (sec_prop) else $error(""Security requirement violated"");",True,True,True,True
+bm1,detailed,4,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        assert (lock == 0 || data == $past(data));
+endproperty
+
+assert_lock_reg: assert property (lock_reg_property);",False,False,False,False,True,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        assert (lock == 0 || data == $past(data));
+endproperty
+
+assert_lock_reg: assert property (lock_reg_property);",False,False,False,False,0,0,0,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        assert (lock == 0 || data == $past(data));
+endproperty
+
+assert_lock_reg: assert property (lock_reg_property);",False,False,False,False
+bm1,detailed,5,"property sec_prop; @(posedge clk) disable iff (rst) data != $past(data) |-> lock == 0; endproperty
+
+assert property (sec_prop);",True,True,True,True,False,"property sec_prop; @(posedge clk) disable iff (rst) data != $past(data) |-> lock == 0; endproperty
+
+assert property (sec_prop);",True,True,True,True,0,0,0,"property sec_prop; @(posedge clk) disable iff (rst) data != $past(data) |-> lock == 0; endproperty
+
+assert property (sec_prop);",True,True,True,True
+bm1,detailed,6,"property lock_reg_property;
+  @(posedge clk) disable iff (rst)
+    if (data != $past(data)) then !lock;
+endproperty
+
+assert property (lock_reg_property) else $error(""Security requirement violated"");",False,False,False,False,True,"property lock_reg_property;
+  @(posedge clk) disable iff (rst)
+    if (data != $past(data)) then !lock;
+endproperty
+
+assert property (lock_reg_property) else $error(""Security requirement violated"");",False,False,False,False,0,0,0,"property lock_reg_property;
+  @(posedge clk) disable iff (rst)
+    if (data != $past(data)) then !lock;
+endproperty
+
+assert property (lock_reg_property) else $error(""Security requirement violated"");",False,False,False,False
+bm1,detailed,7,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert property (lock_reg_property);",True,True,True,True,False,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert property (lock_reg_property);",True,True,True,True,0,0,0,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert property (lock_reg_property);",True,True,True,True
+bm1,detailed,8,"property lock_reg_property;
+  @(posedge clk) disable iff (rst)
+    if (data !== $past(data)) then !$past(lock);
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False,True,"property lock_reg_property;
+  @(posedge clk) disable iff (rst)
+    if (data !== $past(data)) then !$past(lock);
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False,0,0,0,"property lock_reg_property;
+  @(posedge clk) disable iff (rst)
+    if (data !== $past(data)) then !$past(lock);
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False
+bm1,detailed,9,"property lock_reg_property;
+ @(posedge clk) disable iff (rst)
+  if (data != $past(data))
+    assert(lock == 0) else $error(""Security requirement violated"");
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False,True,"property lock_reg_property;
+ @(posedge clk) disable iff (rst)
+  if (data != $past(data))
+    assert(lock == 0) else $error(""Security requirement violated"");
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False,0,0,0,"property lock_reg_property;
+ @(posedge clk) disable iff (rst)
+  if (data != $past(data))
+    assert(lock == 0) else $error(""Security requirement violated"");
+endproperty
+
+assert property (lock_reg_property);",False,False,False,False
+bm1,detailed,10,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert property (lock_reg_property) else $error(""Security requirement violated"");",True,True,True,True,False,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert property (lock_reg_property) else $error(""Security requirement violated"");",True,True,True,True,0,0,0,"property lock_reg_property;
+    @(posedge clk) disable iff (rst)
+        $past(data) != data |-> $past(lock) == 0;
+endproperty
+
+assert property (lock_reg_property) else $error(""Security requirement violated"");",True,True,True,True

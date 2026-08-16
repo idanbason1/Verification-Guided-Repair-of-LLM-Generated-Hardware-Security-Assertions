@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# macOS
+.DS_Store
+
+# Verilator / simulation build artifacts
+obj_dir/
+*.vcd
+*.fst
+*.log
+*.tmp
+
+# Temporary generated assertions
+generated/
+
+# IDE
+.vscode/
+.idea/
+*.pptx
+~$*.pptx
